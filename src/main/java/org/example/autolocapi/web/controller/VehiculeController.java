@@ -1,4 +1,3 @@
-
 package org.example.autolocapi.web.controller;
 
 import io.swagger.v3.oas.annotations.Operation;
@@ -6,6 +5,7 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import org.example.autolocapi.domain.Vehicule;
 import org.example.autolocapi.service.IVehiculeService;
+import org.example.autolocapi.web.dto.dto.VehiculeResponseDTO;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 
@@ -50,5 +50,23 @@ public class VehiculeController {
     @Operation(summary = "Supprimer un véhicule")
     public void deleteById(@PathVariable Long id) {
         vehiculeService.deleteById(id);
+    }
+
+    @PutMapping("/{idVehicule}/equipements/{idEquipement}")
+    @Operation(summary = "Affecter un équipement à un véhicule")
+    public VehiculeResponseDTO affecterVehiculeAEquipement(
+            @PathVariable("idVehicule") Long idVehicule,
+            @PathVariable("idEquipement") Long idEquipement) {
+        return vehiculeService.affecterVehiculeAEquipement(
+                idVehicule, idEquipement);
+    }
+
+    @PutMapping("/immatriculation/{immatriculation}/maintenance")
+    @Operation(summary = "Affecter une maintenance à un véhicule (par immatriculation)")
+    public VehiculeResponseDTO affecterMaintenanceAvehicule(
+            @PathVariable("immatriculation") String immatriculation,
+            @RequestParam("description") String description) {
+        return vehiculeService.affecterMaintenanceAvehicule(
+                description, immatriculation);
     }
 }

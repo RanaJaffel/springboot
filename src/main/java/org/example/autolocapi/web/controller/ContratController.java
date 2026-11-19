@@ -1,4 +1,3 @@
-
 package org.example.autolocapi.web.controller;
 
 import io.swagger.v3.oas.annotations.Operation;
@@ -6,9 +5,12 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import org.example.autolocapi.domain.Contrat;
 import org.example.autolocapi.service.IContratService;
+import org.example.autolocapi.web.dto.dto.ContratResponseDTO;
+import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 
+import java.time.LocalDate;
 import java.util.List;
 
 @RestController
@@ -50,5 +52,19 @@ public class ContratController {
     @Operation(summary = "Supprimer un contrat")
     public void deleteById(@PathVariable Long id) {
         contratService.deleteById(id);
+    }
+
+    @PostMapping("/affectation")
+    @ResponseStatus(HttpStatus.CREATED)
+    @Operation(summary = "Créer un contrat et l'affecter à la réservation de la période donnée")
+    public ContratResponseDTO affecterContratAReservation(
+            @RequestParam("dateSignature")
+            @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate dateSignature,
+            @RequestParam("dateDebut")
+            @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate dateDebut,
+            @RequestParam("dateFin")
+            @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate dateFin) {
+        return contratService.affecterContratAReservation(
+                dateSignature, dateDebut, dateFin);
     }
 }

@@ -1,24 +1,27 @@
-
 package org.example.autolocapi.service;
 
-
-import org.example.autolocapi.domain.Contrat;
-import org.example.autolocapi.exception.ResourceNotFoundException;
-import org.example.autolocapi.repository.IContratRepository;
-
-import org.springframework.stereotype.Service;
 import lombok.RequiredArgsConstructor;
+import org.example.autolocapi.domain.Contrat;
+import org.example.autolocapi.domain.Reservation;
+import org.example.autolocapi.exception.ResourceNotFoundException;
+import org.example.autolocapi.mappers.ContratMapper;
+import org.example.autolocapi.repository.IContratRepository;
+import org.example.autolocapi.repository.IReservationRepository;
+import org.example.autolocapi.web.dto.dto.ContratResponseDTO;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.util.List;
-
 
 @Service
 @RequiredArgsConstructor
 public class ContratService implements IContratService {
 
-
     private final IContratRepository contratRepository;
+    private final IReservationRepository reservationRepository;
+    private final ContratMapper contratMapper;
 
     @Override
     public Contrat create(Contrat contrat) {
@@ -65,6 +68,53 @@ public class ContratService implements IContratService {
         }
 
         contratRepository.deleteById(id);
+    }
+
+    // ------------------------------------------------------------------
+    // Service d'affectation
+    // ------------------------------------------------------------------
+
+    @Override
+    @Transactional
+    public ContratResponseDTO affecterContratAReservation(
+            LocalDate dateSignature, LocalDate dateDebut, LocalDate dateFin) {
+
+        if (dateSignature == null || dateDebut == null || dateFin == null) {
+            throw new IllegalArgumentException(
+                    "Les dates de signature, de début et de fin sont obligatoires");
+        }
+        if (dateFin.isBefore(dateDebut)) {
+            throw new IllegalArgumentException(
+                    "La date de fin ne peut pas précéder la date de début");
+        }
+
+        List<Reservation> candidates = reservationRepository
+                .findByDateDebutAndDateFinAndContratIsNull(dateDebut, dateFin);
+
+        if (candidates.isEmpty()) {
+            throw new ResourceNotFoundException(
+                    "Aucune réservation sans contrat trouvée du "
+                            + dateDebut + " au " + dateFin);
+        }
+        if (candidates.size() > 1) {
+            throw new IllegalArgumentException(
+                    "Plusieurs réservations sans contrat correspondent à cette période : "
+                            + "affectation ambiguë");
+        }
+
+        Reservation reservation = candidates.get(0);
+
+        Contrat contrat = new Contrat();
+        contrat.setDateSignature(dateSignature);
+        contrat.setValide(Boolean.TRUE);
+        contrat.setMontantTotal(ContratCalculator.calculerMontant(
+                reservation.getVehicule(), dateDebut, dateFin));
+        contrat.setReservation(reservation);
+
+        Contrat contratSauve = contratRepository.save(contrat);
+        reservation.setContrat(contratSauve);
+
+        return contratMapper.toResponseDTO(contratSauve);
     }
 
     private void verifierMontant(Contrat contrat) {

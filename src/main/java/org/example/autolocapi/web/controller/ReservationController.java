@@ -1,11 +1,13 @@
-
 package org.example.autolocapi.web.controller;
 
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.example.autolocapi.domain.Reservation;
 import org.example.autolocapi.service.IReservationService;
+import org.example.autolocapi.web.dto.dto.ReservationResponseDTO;
+import org.example.autolocapi.web.dto.dto.ReservationWithContratRequestDTO;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 
@@ -52,5 +54,23 @@ public class ReservationController {
     @Operation(summary = "Supprimer une réservation")
     public void supprimerReservation(@PathVariable Long id) {
         reservationService.supprimerReservation(id);
+    }
+
+    @PutMapping("/{idReservation}/client")
+    @Operation(summary = "Affecter une réservation à un client (nom et prénom)")
+    public ReservationResponseDTO affecterReservationAClient(
+            @PathVariable("idReservation") Long idReservation,
+            @RequestParam("nom") String nom,
+            @RequestParam("prenom") String prenom) {
+        return reservationService.affecterReservationAClient(
+                idReservation, nom, prenom);
+    }
+
+    @PostMapping("/avec-contrat")
+    @ResponseStatus(HttpStatus.CREATED)
+    @Operation(summary = "Créer une réservation et son contrat associé")
+    public ReservationResponseDTO creerReservationEtContratAssocie(
+            @Valid @RequestBody ReservationWithContratRequestDTO requestDTO) {
+        return reservationService.creerReservationEtContratAssocie(requestDTO);
     }
 }

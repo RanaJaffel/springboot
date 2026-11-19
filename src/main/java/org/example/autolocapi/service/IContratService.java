@@ -1,7 +1,9 @@
-
 package org.example.autolocapi.service;
 
 import org.example.autolocapi.domain.Contrat;
+import org.example.autolocapi.web.dto.dto.ContratResponseDTO;
+
+import java.time.LocalDate;
 import java.util.List;
 
 public interface IContratService {
@@ -15,4 +17,8 @@ public interface IContratService {
     Contrat update(Long id, Contrat contrat);
 
     void deleteById(Long id);
+
+    ContratResponseDTO affecterContratAReservation(LocalDate dateSignature,
+                                                   LocalDate dateDebut,
+                                                   LocalDate dateFin);
 }
