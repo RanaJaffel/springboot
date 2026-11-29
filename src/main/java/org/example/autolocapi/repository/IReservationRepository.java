@@ -1,6 +1,7 @@
 package org.example.autolocapi.repository;
 
 import org.example.autolocapi.domain.Reservation;
+import org.example.autolocapi.domain.StatutReservation;
 import org.springframework.data.jpa.repository.JpaRepository;
 
 import java.time.LocalDate;
@@ -11,4 +12,6 @@ public interface IReservationRepository
 
     List<Reservation> findByDateDebutAndDateFinAndContratIsNull(
             LocalDate dateDebut, LocalDate dateFin);
+
+    List<Reservation> findByDateFinLessThanEqualAndStatutNot(LocalDate aujourdHui, StatutReservation statutReservation);
 }
